@@ -1,0 +1,5 @@
+🏆 FINAL EVALUATION METRICS
+ARIMA Average MAE : 19.05 units
+ARIMA Average RMSE: 20.32 units
+IsoForest Recall    : 100.00% (50/50)
+IsoForest Precision : 13.51% (50/370)

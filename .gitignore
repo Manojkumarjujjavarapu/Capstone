@@ -1,0 +1,87 @@
+# ============================================================
+# ShopNex AI - Git Ignore
+# ============================================================
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+.python-version
+venv/
+.venv/
+.pytest_cache/
+.pyre/
+.mypy_cache/
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+
+# SQLite / database
+*.sqlite3
+*.db
+
+# VS Code
+.vscode/
+.history/
+
+# macOS
+.DS_Store
+
+# Node
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Logs
+logs/
+*.log
+
+# IDEs
+.idea/
+*.iml
+
+# Frontend build outputs
+/public/build/
+frontend/dist/
+
+# Chroma/AI data (generated at runtime)
+backend/chromadb_data/
+
+# Uploads (user-generated content)
+backend/uploads/
+
+# PyInstaller
+*.manifest
+*.spec
+
+# Misc
+*.swp
+*~
+
+# Local configs
+local_settings.py
+
+# Test outputs
+backend/test_res.txt
+backend/debug_out.txt
+backend/mongo_test_output.txt
+backend/diagnostic.json
+
+# ML data outputs (generated at runtime)
+backend/powerbi_data/
+
+# Docker volumes
+backend/backend/
+
+# Antigravity / Gemini
+.gemini/

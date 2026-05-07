@@ -1,0 +1,64 @@
+# ============================================================
+# ShopNex AI - Docker Compose Orchestration
+# Runs the full-stack application: Backend + Frontend + Nginx
+# ============================================================
+# Usage:
+#   docker-compose up --build        (first time / after code changes)
+#   docker-compose up -d             (detached / background mode)
+#   docker-compose down              (stop everything)
+#   docker-compose logs -f backend   (tail backend logs)
+# ============================================================
+
+services:
+  # ---- FastAPI Backend (ML + Agents + API) ----
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: shopnex-backend
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    env_file:
+      - ./backend/.env
+    environment:
+      - HOST=0.0.0.0
+      - PORT=8000
+    volumes:
+      - backend_uploads:/app/uploads
+      - backend_chromadb:/app/chromadb_data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    networks:
+      - shopnex-network
+
+  # ---- React Frontend (Nginx + SPA) ----
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: shopnex-frontend
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - shopnex-network
+
+# ---- Persistent Volumes ----
+volumes:
+  backend_uploads:
+    driver: local
+  backend_chromadb:
+    driver: local
+
+# ---- Internal Network ----
+networks:
+  shopnex-network:
+    driver: bridge

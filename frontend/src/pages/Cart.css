@@ -1,0 +1,170 @@
+/* ShopNex Luxury Cart Styles */
+.cart-layout {
+  display: grid;
+  grid-template-columns: 1fr 350px;
+  gap: 30px;
+  margin-top: 30px;
+  align-items: start;
+}
+
+.shopnex-luxury-card {
+  background: #ffffff;
+  padding: 30px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+  border: 1px solid #f0f0f0;
+  border-radius: 4px;
+}
+
+.luxury-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 32px;
+  font-weight: 700;
+  margin-bottom: 25px;
+  color: #1a1a1a;
+  border-bottom: 2px solid #1a1a1a;
+  padding-bottom: 15px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.cart-item {
+  display: grid;
+  grid-template-columns: 120px 1fr auto;
+  gap: 25px;
+  padding: 25px 0;
+  border-bottom: 1px solid #eee;
+}
+
+.cart-item-image {
+  width: 120px;
+  height: 120px;
+  border: 1px solid #f0f0f0;
+  padding: 5px;
+}
+
+.cart-item-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.cart-item-info h3 {
+  font-size: 18px;
+  font-weight: 600;
+  color: #1a1a1a;
+  margin-bottom: 8px;
+  transition: color 0.3s;
+}
+
+.cart-item-info h3:hover {
+  color: #c5a059; /* Luxury Gold */
+}
+
+.cart-item-price {
+  font-size: 20px;
+  font-weight: 700;
+  color: #1a1a1a;
+}
+
+.stock-status {
+  color: #2ecc71;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.free-returns {
+  color: #777;
+  font-size: 12px;
+  font-style: italic;
+}
+
+.luxury-select {
+  padding: 8px 12px;
+  border: 1px solid #1a1a1a;
+  background: #fff;
+  font-family: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  outline: none;
+}
+
+.luxury-remove-btn {
+  background: none;
+  border: none;
+  color: #777;
+  font-size: 13px;
+  text-decoration: underline;
+  cursor: pointer;
+  transition: color 0.3s;
+}
+
+.luxury-remove-btn:hover {
+  color: #e74c3c;
+}
+
+.cart-subtotal {
+  text-align: right;
+  margin-top: 25px;
+  font-size: 20px;
+  color: #1a1a1a;
+}
+
+.cart-summary-total {
+  font-size: 22px;
+  margin-bottom: 20px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid #eee;
+}
+
+.cart-summary-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.luxury-button-primary {
+  background: #1a1a1a;
+  color: #fff;
+  border: none;
+  padding: 15px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+
+.luxury-button-primary:hover {
+  background: #333;
+}
+
+.luxury-button-outline {
+  background: transparent;
+  color: #1a1a1a;
+  border: 1px solid #1a1a1a;
+  padding: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.luxury-button-outline:hover {
+  background: #1a1a1a;
+  color: #fff;
+}
+
+.empty-cart {
+  text-align: center;
+  padding: 60px 40px;
+  max-width: 600px;
+  margin: 40px auto;
+}
+
+@media (max-width: 900px) {
+  .cart-layout {
+    grid-template-columns: 1fr;
+  }
+}

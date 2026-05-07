@@ -1,0 +1,14 @@
+.orders-list { display: flex; flex-direction: column; gap: var(--space-md); }
+.order-card { padding: var(--space-lg); }
+.order-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-md); padding-bottom: var(--space-md); border-bottom: 1px solid var(--border); }
+.order-id { font-weight: 600; margin-right: var(--space-md); }
+.order-date { color: var(--text-muted); font-size: 0.85rem; }
+.order-items-row { display: flex; flex-direction: column; gap: var(--space-sm); margin-bottom: var(--space-md); }
+.order-item-mini { display: flex; align-items: center; gap: var(--space-md); }
+.order-item-mini img { width: 50px; height: 50px; border-radius: var(--radius-sm); object-fit: cover; }
+.order-item-mini p { font-size: 0.9rem; font-weight: 500; }
+.order-item-mini span { font-size: 0.8rem; color: var(--text-muted); }
+.order-footer { display: flex; justify-content: flex-end; padding-top: var(--space-md); border-top: 1px solid var(--border); font-size: 1rem; }
+.order-footer strong { color: var(--accent); margin-left: 6px; }
+.badge { display: inline-flex; align-items: center; gap: 4px; }
+.empty-state { text-align: center; padding: var(--space-3xl); display: flex; flex-direction: column; align-items: center; gap: var(--space-md); }

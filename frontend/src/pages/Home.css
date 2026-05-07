@@ -1,0 +1,217 @@
+.home-page {
+  background-color: var(--bg-primary);
+  min-height: 100vh;
+  padding-bottom: var(--space-3xl);
+}
+
+/* Hero Section */
+.hero-section {
+  position: relative;
+  height: 100vh;
+  width: 100vw;
+  margin-left: calc(-50vw + 50%);
+  margin-right: calc(-50vw + 50%);
+  margin-top: calc(-1 * var(--navbar-height)); /* Pull up under navbar */
+  background-image: url('https://images.unsplash.com/photo-1445205170230-053b83016050?q=80&w=2000&auto=format&fit=crop');
+  background-size: cover;
+  background-position: center 30%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.hero-overlay {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.2); /* Subtle darkening for text readability */
+}
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+  color: #FFFFFF;
+  max-width: 800px;
+  padding: 0 var(--space-lg);
+  margin-top: var(--navbar-height);
+}
+
+.hero-subtitle {
+  font-size: 11px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  margin-bottom: var(--space-md);
+  opacity: 0.9;
+}
+
+.hero-title {
+  font-family: var(--font-display);
+  font-size: 72px;
+  font-weight: 400;
+  line-height: 1.1;
+  margin-bottom: var(--space-xl);
+  color: #FFFFFF;
+}
+
+.hero-btn {
+  background: #FFFFFF;
+  color: #000000;
+  padding: 16px 40px;
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  text-decoration: none;
+  font-weight: 500;
+  transition: all 0.3s ease;
+  display: inline-block;
+}
+
+.hero-btn:hover {
+  background: transparent;
+  color: #FFFFFF;
+  border: 1px solid #FFFFFF;
+}
+
+/* Collections Grid (Asymmetrical) */
+.collections-section {
+  max-width: var(--max-width);
+  margin: var(--space-3xl) auto;
+  padding: 0 var(--space-md);
+}
+
+.collections-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-xl);
+}
+
+.collection-card {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 4/5;
+  background: var(--bg-secondary);
+  display: flex;
+  align-items: flex-end;
+  text-decoration: none;
+  transition: opacity 0.3s ease;
+}
+
+.collection-card.large {
+  grid-column: span 2;
+  aspect-ratio: 21/9;
+}
+
+.collection-card:hover {
+  opacity: 0.9;
+}
+
+.collection-image {
+  position: absolute;
+  top: 0; left: 0; width: 100%; height: 100%;
+  object-fit: cover;
+}
+
+.collection-info {
+  position: relative;
+  z-index: 2;
+  padding: var(--space-xl);
+  width: 100%;
+  background: linear-gradient(to top, rgba(0,0,0,0.6) 0%, transparent 100%);
+  color: #FFFFFF;
+}
+
+.collection-title {
+  font-family: var(--font-display);
+  font-size: 32px;
+  margin-bottom: 8px;
+  color: #FFFFFF;
+}
+
+.collection-link {
+  font-size: 11px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* Product Strips */
+.product-strip {
+  max-width: var(--max-width);
+  margin: var(--space-3xl) auto;
+  padding: 0 var(--space-md);
+}
+
+.strip-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: var(--space-xl);
+  border-bottom: 1px solid var(--border);
+  padding-bottom: var(--space-md);
+}
+
+.strip-header h2 {
+  font-family: var(--font-display);
+  font-size: 36px;
+  margin: 0;
+}
+
+.strip-link {
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-primary);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.strip-link:hover {
+  opacity: 0.6;
+}
+
+/* Sign In Banner */
+.luxury-signin {
+  margin: var(--space-3xl) auto;
+  padding: var(--space-3xl) var(--space-md);
+  text-align: center;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  max-width: 800px;
+}
+
+.luxury-signin h3 {
+  font-family: var(--font-display);
+  font-size: 28px;
+  margin-bottom: var(--space-md);
+}
+
+.luxury-signin p {
+  color: var(--text-muted);
+  font-size: 13px;
+  margin-bottom: var(--space-xl);
+  letter-spacing: 0.05em;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .hero-title {
+    font-size: 56px;
+  }
+}
+
+@media (max-width: 768px) {
+  .hero-title {
+    font-size: 42px;
+  }
+  
+  .collections-grid {
+    grid-template-columns: 1fr;
+    gap: var(--space-md);
+  }
+  
+  .collection-card.large {
+    grid-column: span 1;
+    aspect-ratio: 4/5;
+  }
+}

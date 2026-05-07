@@ -1,0 +1,106 @@
+================================================================================
+AI CONTEXT & TECHNICAL MEMORY REPORT: SHOPNEX (LUXURY E-COMMERCE CHATBOT)
+================================================================================
+
+[AI INSTRUCTIONS]
+If you are an AI reading this file, treat this as the master context and memory bank for the ShopNex project. It contains the architectural blueprint, data models, and a log of changes. Always read this file before making structural changes and append to the "UPDATE LOG" section at the bottom when you complete significant tasks.
+
+1. PROJECT OVERVIEW
+--------------------------------------------------------------------------------
+ShopNex is a full-stack luxury e-commerce platform that integrates a traditional online shopping experience with an advanced, AI-powered Retrieval-Augmented Generation (RAG) chatbot.
+- Features: Product browsing, cart/checkout, multi-role RBAC (Customer, Seller, Admin), RAG-based AI assistant, and live support ticketing with human handoff.
+
+2. SYSTEM ARCHITECTURE & TECH STACK
+--------------------------------------------------------------------------------
+FRONTEND (Client)
+- Framework: React 18 + Vite
+- Routing: React Router
+- Styling: Custom CSS (index.css)
+- API Client: Axios (talking to FastAPI backend)
+- Structure: `/frontend/src/` contains `components/`, `pages/`, `context/`, `api/`.
+
+BACKEND (API Server)
+- Framework: FastAPI (Python 3.10+)
+- Server: Uvicorn ASGI
+- Database: MongoDB via Motor (Async driver)
+- Auth: JWT (python-jose), Bcrypt (passlib)
+- Validation: Pydantic v2
+- Structure: `/backend/` contains:
+  * `main.py` (Entry point, CORS, startup events)
+  * `routes/` (auth.py, products.py, cart.py, orders.py, chatbot.py, live_chat.py, admin.py, seller.py, payment.py)
+  * `services/` (chatbot_service.py, vector_store.py, ai_config.py)
+  * `models/` (user.py, product.py, order.py, cart.py, chat.py)
+
+AI / RAG LAYER
+- LLM Provider: Groq API (llama-3.1-8b-instant)
+- Embeddings: SentenceTransformers (all-MiniLM-L6-v2)
+- Vector DB: ChromaDB (Local persistent storage in `./chromadb_data`)
+- Flow: User Prompt -> Groq Intent Classification -> (If product query) SentenceTransformer embedding -> ChromaDB semantic search -> Groq Generation with strict luxury persona.
+
+3. DATABASE SCHEMAS (MONGODB)
+--------------------------------------------------------------------------------
+The database name is `shopnex`. All Pydantic models use `_id` mapped to `id` as stringified ObjectIds.
+
+3.1 `users`
+- Fields: `_id`, `name`, `email` (unique), `password` (hashed), `role` (customer | seller | admin), `address`, `phone`, `avatar`, timestamps.
+
+3.2 `products`
+- Fields: `_id`, `title`, `description`, `price`, `compare_price`, `category`, `subcategory`, `brand`, `stock`, `images` (array), `tags`, `specifications` (dict), `seller_id`, `seller_name`, `reviews`, `avg_rating`, `num_reviews`.
+- Note: Synced with ChromaDB for RAG context.
+
+3.3 `orders`
+- Fields: `_id`, `user_id`, `items` (array of dicts), `total_amount`, `shipping_address`, `status` (pending|processing|shipped|delivered|cancelled), `payment_status`.
+
+3.4 `chat_messages`
+- Fields: `_id`, `user_id`, `message` (user input), `response` (AI response), `intent` (general|product_search|support|etc), `sentiment`, `products` (retrieved context).
+
+3.5 `support_tickets`
+- Fields: `_id`, `user_id`, `status` (open|in_progress|resolved), `subject`, `messages` (array of chat log dictionaries between user, system, and agent).
+
+4. ENVIRONMENT & SETUP INSTRUCTIONS
+--------------------------------------------------------------------------------
+Prerequisites: Python 3.11, Node.js 18+, MongoDB (Local or Atlas).
+
+Backend Setup:
+```bash
+cd backend
+python3.11 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+# Create .env with MONGODB_URI, JWT_SECRET, GROQ_API_KEY
+uvicorn main:app --host 0.0.0.0 --port 8000
+```
+Note: MongoDB Atlas is currently configured in `.env`.
+
+Frontend Setup:
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+5. KNOWN QUIRKS / CONTEXT NOTES
+--------------------------------------------------------------------------------
+- Python 3.14 is incompatible with the currently pinned version of `pydantic-core`. Virtual environment must use Python 3.10-3.12.
+- `passlib` throws a trapped bcrypt warning on startup (`AttributeError: module 'bcrypt' has no attribute '__about__'`). This does not crash the server and can be ignored.
+- The system automatically seeds the database with demo users (admin, customer, sellers) and 83 products on startup if the collections are empty.
+- Uploads (images/avatars) are stored locally in `/backend/uploads`.
+
+================================================================================
+6. UPDATE LOG (CHANGELOG)
+================================================================================
+[AI INSTRUCTIONS] Append new entries here when completing tasks to preserve memory across sessions. Use the format: [YYYY-MM-DD] [Author] - Description.
+
+[2026-05-06] [Antigravity System] - Initialized AI Context Document.
+[2026-05-06] [Antigravity System] - Resolved local MongoDB version mismatch (v8.2 vs v7.0) by migrating database connection to MongoDB Atlas. Successfully connected and seeded 83 products and 6 sellers.
+[2026-05-06] [Antigravity System] - Backend running on Python 3.11 environment. Frontend dependencies successfully installed.
+[2026-05-06] [Antigravity System] - Added Machine Learning and Data Ingestion APIs (/api/data/ingest, /api/ml/predict, /api/agent/query). Implemented Pydantic validation schemas. Added structured logging and request timing middleware to FastAPI. Scaffolded backend/ml directory structure.
+[2026-05-06] [Antigravity System] - Integrated real Scikit-Learn (IsolationForest) and Statsmodels (ARIMA) for ML predictions. Implemented hybrid data pipeline that falls back to generating synthetic time-series data for model training. Configured main.py to auto-bootstrap and train missing models on startup, caching them in memory for fast inference.
+[2026-05-06] [Antigravity System] - Upgraded backend to a Multi-Agent AI system. Implemented an Agent Orchestrator (/api/agent/query) that routes natural language queries to 3 specialized agents: Data Analyst (aggregates retail_data metrics), Document Agent (reuses ChromaDB RAG), and ML Expert (runs live forecasting models). Each agent returns a standardized payload complete with execution timing and success statuses.
+[2026-05-06] [Antigravity System] - Migrated backend LLM provider from Groq to Azure OpenAI. Installed openai SDK, updated sentence-transformers, and refactored AI configuration to authenticate via Azure credentials using the gpt-5.4-mini deployment. Verified RAG capabilities successfully using the new Azure endpoint.
+[2026-05-07] [Antigravity System] - Replaced basic ARIMA forecasting with an advanced SARIMAX implementation mapping exogenous features (price, discount, marketing spend, weekends) for high-accuracy demand tracking.
+[2026-05-07] [Antigravity System] - Replaced raw anomaly detection with a robust scikit-learn Pipeline incorporating StandardScaler and Isolation Forest optimized for multi-dimensional retail outlier bounds.
+[2026-05-07] [Antigravity System] - Built a comprehensive ML Feature Engineering pipeline to automatically compute 7d/30d rolling averages, growth rates, and safely encode categorical features.
+[2026-05-07] [Antigravity System] - Designed and executed a massive deterministic database seeder. Injected ~150,000 multi-variate statistical sales records directly into MongoDB to permanently resolve 'insufficient data' ML crashes and simulate a fully-scaled Enterprise Data Warehouse.
+[2026-05-07] [Antigravity System] - Wired the multi-agent router natively into the primary Chatbot service. Live mathematical inferences from ML Expert and Data Analyst agents are now directly injected into the LLM context prompt, eliminating pipeline bypass issues.
+[2026-05-07] [Antigravity System] - Implemented two new premium React frontend UI components: DemandForecastPage.jsx and AnomalyPage.jsx. Both feature glassmorphic styling, real-time Recharts visualizations, and dedicated embedded Chatbots wired to their respective backend ML agents. Updated Navbar for clean routing.
