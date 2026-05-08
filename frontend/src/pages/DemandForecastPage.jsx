@@ -37,13 +37,13 @@ export default function DemandForecastPage() {
     setQuery("");
     setChat(prev => [...prev, { role: "user", text: userMsg }]);
     setTyping(true);
-    
+
     try {
       const res = await API.post("/chat", {
         message: userMsg
       });
       setTyping(false);
-      
+
       setChat(prev => [...prev, { role: "agent", text: res.data.response }]);
     } catch (err) {
       setTyping(false);
@@ -85,13 +85,13 @@ export default function DemandForecastPage() {
                 <AreaChart data={data}>
                   <defs>
                     <linearGradient id="colorValue" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#c5a059" stopOpacity={0.8}/>
-                      <stop offset="95%" stopColor="#c5a059" stopOpacity={0}/>
+                      <stop offset="5%" stopColor="#c5a059" stopOpacity={0.8} />
+                      <stop offset="95%" stopColor="#c5a059" stopOpacity={0} />
                     </linearGradient>
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
-                  <XAxis dataKey="date" stroke="#64748b" tick={{fill: '#64748b', fontSize: 12}} />
-                  <YAxis stroke="#64748b" tick={{fill: '#64748b', fontSize: 12}} />
+                  <XAxis dataKey="date" stroke="#64748b" tick={{ fill: '#64748b', fontSize: 12 }} />
+                  <YAxis stroke="#64748b" tick={{ fill: '#64748b', fontSize: 12 }} />
                   <Tooltip content={<CustomTooltip />} />
                   <Area type="monotone" dataKey="value" stroke="#c5a059" strokeWidth={3} fillOpacity={1} fill="url(#colorValue)" />
                 </AreaChart>
@@ -116,12 +116,12 @@ export default function DemandForecastPage() {
               )}
               <div ref={chatEndRef} />
             </div>
-            
+
             <div className="pred-chat-input-wrapper">
-              <input 
+              <input
                 className="pred-chat-input"
-                value={query} 
-                onChange={(e) => setQuery(e.target.value)} 
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
                 placeholder="Ask about your forecast..."
                 onKeyPress={(e) => e.key === 'Enter' && askAgent()}
               />

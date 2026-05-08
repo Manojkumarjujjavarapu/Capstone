@@ -64,16 +64,24 @@ app = FastAPI(
     lifespan=lifespan
 )
 
-# CORS
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=[
+# CORS - dynamic origins from environment
+cors_origins_env = os.environ.get("CORS_ORIGINS", "")
+if cors_origins_env == "*":
+    cors_origins = ["*"]
+elif cors_origins_env:
+    cors_origins = [o.strip() for o in cors_origins_env.split(",")]
+else:
+    cors_origins = [
         "http://localhost:5173", 
         "http://localhost:5174", 
         "http://localhost:3000", 
         "http://127.0.0.1:5173",
         "http://127.0.0.1:5174"
-    ],
+    ]
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=cors_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

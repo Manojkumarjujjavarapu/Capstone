@@ -19,14 +19,19 @@ RUN npm run build
 # ---- Production Stage ----
 FROM nginx:alpine
 
-# Copy custom nginx config
-COPY nginx.conf /etc/nginx/conf.d/default.conf
+# Copy nginx config as a TEMPLATE (envsubst auto-processes at startup)
+# nginx:alpine auto-runs envsubst on files in /etc/nginx/templates/
+# and outputs them to /etc/nginx/conf.d/ stripping the .template suffix
+COPY nginx.conf /etc/nginx/templates/default.conf.template
 
 # Copy built assets from builder
 COPY --from=builder /app/dist /usr/share/nginx/html
 
 # Expose port 80
 EXPOSE 80
+
+# Set default BACKEND_URL (overridden by Azure Container Apps env var)
+ENV BACKEND_URL=http://localhost:8000
 
 # Health check
 HEALTHCHECK --interval=30s --timeout=5s --retries=3 \
