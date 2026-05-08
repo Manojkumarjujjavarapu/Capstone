@@ -57,59 +57,28 @@ jobs:
           creds: ${{ secrets.AZURE_CREDENTIALS }}
 
       - name: Deploy Backend Container App
-        run: |
-          EXISTS=$(az containerapp show --name shopnex-backend --resource-group shopnex --query "name" -o tsv 2>/dev/null || echo "")
-
-          if [ -z "$EXISTS" ]; then
-            echo "=== Step 1: Create backend app with placeholder image ==="
-            az containerapp create \
-              --name shopnex-backend \
-              --resource-group shopnex \
-              --environment shopnex-env \
-              --image "mcr.microsoft.com/k8se/quickstart:latest" \
-              --target-port 8000 \
-              --ingress external \
-              --min-replicas 1 \
-              --max-replicas 2 \
-              --cpu 1.0 \
-              --memory 2.0Gi \
-              --env-vars \
-                MONGODB_URI="${{ secrets.MONGODB_URI }}" \
-                DATABASE_NAME="shopnex" \
-                JWT_SECRET="${{ secrets.JWT_SECRET }}" \
-                HOST="0.0.0.0" \
-                PORT="8000" \
-                AZURE_OPENAI_API_KEY="${{ secrets.AZURE_OPENAI_API_KEY }}" \
-                AZURE_OPENAI_ENDPOINT="${{ secrets.AZURE_OPENAI_ENDPOINT }}" \
-                AZURE_OPENAI_DEPLOYMENT="gpt-5.4-mini" \
-                USE_AZURE_OPENAI="true" \
-                CORS_ORIGINS="*"
-
-            echo "=== Step 2: Add ACR registry credentials ==="
-            az containerapp secret set \
-              --name shopnex-backend \
-              --resource-group shopnex \
-              --secrets "acr-password=${{ secrets.AZURE_REGISTRY_PASSWORD }}"
-
-            az containerapp registry set \
-              --name shopnex-backend \
-              --resource-group shopnex \
-              --server shopnexacr2026.azurecr.io \
-              --username "${{ secrets.AZURE_REGISTRY_USERNAME }}" \
-              --password-secret-ref acr-password
-
-            echo "=== Step 3: Update to actual backend image ==="
-            az containerapp update \
-              --name shopnex-backend \
-              --resource-group shopnex \
-              --image "shopnexacr2026.azurecr.io/shopnex-backend:${{ github.sha }}"
-          else
-            echo "Updating backend container app..."
-            az containerapp update \
-              --name shopnex-backend \
-              --resource-group shopnex \
-              --image "shopnexacr2026.azurecr.io/shopnex-backend:${{ github.sha }}"
-          fi
+        uses: azure/container-apps-deploy-action@v2
+        with:
+          containerAppName: shopnex-backend
+          resourceGroup: shopnex
+          containerAppEnvironment: shopnex-env
+          imageToDeploy: shopnexacr2026.azurecr.io/shopnex-backend:${{ github.sha }}
+          registryUrl: shopnexacr2026.azurecr.io
+          registryUsername: ${{ secrets.AZURE_REGISTRY_USERNAME }}
+          registryPassword: ${{ secrets.AZURE_REGISTRY_PASSWORD }}
+          targetPort: 8000
+          ingress: external
+          environmentVariables: >-
+            MONGODB_URI=${{ secrets.MONGODB_URI }}
+            DATABASE_NAME=shopnex
+            JWT_SECRET=${{ secrets.JWT_SECRET }}
+            HOST=0.0.0.0
+            PORT=8000
+            AZURE_OPENAI_API_KEY=${{ secrets.AZURE_OPENAI_API_KEY }}
+            AZURE_OPENAI_ENDPOINT=${{ secrets.AZURE_OPENAI_ENDPOINT }}
+            AZURE_OPENAI_DEPLOYMENT=gpt-5.4-mini
+            USE_AZURE_OPENAI=true
+            CORS_ORIGINS=*
 
       - name: Get Backend URL
         id: backend-url
@@ -119,53 +88,19 @@ jobs:
           echo "Backend URL: https://${BACKEND_FQDN}"
 
       - name: Deploy Frontend Container App
-        run: |
-          BACKEND_URL="${{ steps.backend-url.outputs.BACKEND_URL }}"
-          EXISTS=$(az containerapp show --name shopnex-frontend --resource-group shopnex --query "name" -o tsv 2>/dev/null || echo "")
-
-          if [ -z "$EXISTS" ]; then
-            echo "=== Step 1: Create frontend app with placeholder image ==="
-            az containerapp create \
-              --name shopnex-frontend \
-              --resource-group shopnex \
-              --environment shopnex-env \
-              --image "mcr.microsoft.com/k8se/quickstart:latest" \
-              --target-port 80 \
-              --ingress external \
-              --min-replicas 1 \
-              --max-replicas 1 \
-              --cpu 0.25 \
-              --memory 0.5Gi \
-              --env-vars \
-                BACKEND_URL="${BACKEND_URL}"
-
-            echo "=== Step 2: Add ACR registry credentials ==="
-            az containerapp secret set \
-              --name shopnex-frontend \
-              --resource-group shopnex \
-              --secrets "acr-password=${{ secrets.AZURE_REGISTRY_PASSWORD }}"
-
-            az containerapp registry set \
-              --name shopnex-frontend \
-              --resource-group shopnex \
-              --server shopnexacr2026.azurecr.io \
-              --username "${{ secrets.AZURE_REGISTRY_USERNAME }}" \
-              --password-secret-ref acr-password
-
-            echo "=== Step 3: Update to actual frontend image ==="
-            az containerapp update \
-              --name shopnex-frontend \
-              --resource-group shopnex \
-              --image "shopnexacr2026.azurecr.io/shopnex-frontend:${{ github.sha }}"
-          else
-            echo "Updating frontend container app..."
-            az containerapp update \
-              --name shopnex-frontend \
-              --resource-group shopnex \
-              --image "shopnexacr2026.azurecr.io/shopnex-frontend:${{ github.sha }}" \
-              --set-env-vars \
-                BACKEND_URL="${BACKEND_URL}"
-          fi
+        uses: azure/container-apps-deploy-action@v2
+        with:
+          containerAppName: shopnex-frontend
+          resourceGroup: shopnex
+          containerAppEnvironment: shopnex-env
+          imageToDeploy: shopnexacr2026.azurecr.io/shopnex-frontend:${{ github.sha }}
+          registryUrl: shopnexacr2026.azurecr.io
+          registryUsername: ${{ secrets.AZURE_REGISTRY_USERNAME }}
+          registryPassword: ${{ secrets.AZURE_REGISTRY_PASSWORD }}
+          targetPort: 80
+          ingress: external
+          environmentVariables: >-
+            BACKEND_URL=${{ steps.backend-url.outputs.BACKEND_URL }}
 
       - name: Print Deployment URLs
         run: |
