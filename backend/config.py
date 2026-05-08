@@ -8,11 +8,11 @@ class Settings:
     APP_VERSION: str = "2.0.0"
     
     # MongoDB
-    MONGODB_URI: str = os.getenv("MONGODB_URI", "mongodb://localhost:27017")
-    DATABASE_NAME: str = os.getenv("DATABASE_NAME", "shopnex")
+    MONGODB_URI: str = os.getenv("MONGODB_URI", "mongodb://localhost:27017").strip()
+    DATABASE_NAME: str = os.getenv("DATABASE_NAME", "shopnex").strip()
     
     # JWT
-    JWT_SECRET: str = os.getenv("JWT_SECRET", "shopnex-super-secret-key-change-in-production-2024")
+    JWT_SECRET: str = os.getenv("JWT_SECRET", "shopnex-super-secret-key-change-in-production-2024").strip()
     JWT_ALGORITHM: str = "HS256"
     JWT_EXPIRATION_HOURS: int = 72
     
@@ -31,8 +31,8 @@ class Settings:
     
     # AI - Azure OpenAI
     USE_AZURE_OPENAI: bool = os.getenv("USE_AZURE_OPENAI", "true").lower() == "true"
-    AZURE_OPENAI_API_KEY: str = os.getenv("AZURE_OPENAI_API_KEY", "")
-    _raw_endpoint = os.getenv("AZURE_OPENAI_ENDPOINT", "https://shopnex-rg.cognitiveservices.azure.com/")
+    AZURE_OPENAI_API_KEY: str = os.getenv("AZURE_OPENAI_API_KEY", "").strip()
+    _raw_endpoint = os.getenv("AZURE_OPENAI_ENDPOINT", "https://shopnex-rg.cognitiveservices.azure.com/").strip()
     AZURE_OPENAI_ENDPOINT: str = _raw_endpoint.split("/openai/")[0] if "/openai/" in _raw_endpoint else _raw_endpoint
     AZURE_OPENAI_API_VERSION: str = os.getenv("AZURE_OPENAI_API_VERSION", "2025-04-01-preview")
     AZURE_OPENAI_DEPLOYMENT: str = os.getenv("AZURE_OPENAI_DEPLOYMENT", "gpt-5.4-mini")
