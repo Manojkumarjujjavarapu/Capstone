@@ -2,7 +2,6 @@
 # ShopNex AI - CI/CD Pipeline
 # Builds Docker images → Pushes to ACR → Deploys to Azure Container Apps
 # ============================================================
-# Triggers on push to 'main' branch or manual dispatch
 #
 # Required GitHub Secrets:
 #   AZURE_CREDENTIALS          - Service Principal JSON
@@ -62,15 +61,12 @@ jobs:
           EXISTS=$(az containerapp show --name shopnex-backend --resource-group shopnex --query "name" -o tsv 2>/dev/null || echo "")
 
           if [ -z "$EXISTS" ]; then
-            echo "Creating backend container app..."
+            echo "=== Step 1: Create backend app with placeholder image ==="
             az containerapp create \
               --name shopnex-backend \
               --resource-group shopnex \
               --environment shopnex-env \
-              --image "shopnexacr2026.azurecr.io/shopnex-backend:${{ github.sha }}" \
-              --registry-server shopnexacr2026.azurecr.io \
-              --registry-username "${{ secrets.AZURE_REGISTRY_USERNAME }}" \
-              --registry-password "${{ secrets.AZURE_REGISTRY_PASSWORD }}" \
+              --image "mcr.microsoft.com/k8se/quickstart:latest" \
               --target-port 8000 \
               --ingress external \
               --min-replicas 1 \
@@ -88,6 +84,25 @@ jobs:
                 AZURE_OPENAI_DEPLOYMENT="gpt-5.4-mini" \
                 USE_AZURE_OPENAI="true" \
                 CORS_ORIGINS="*"
+
+            echo "=== Step 2: Add ACR registry credentials ==="
+            az containerapp secret set \
+              --name shopnex-backend \
+              --resource-group shopnex \
+              --secrets "acr-password=${{ secrets.AZURE_REGISTRY_PASSWORD }}"
+
+            az containerapp registry set \
+              --name shopnex-backend \
+              --resource-group shopnex \
+              --server shopnexacr2026.azurecr.io \
+              --username "${{ secrets.AZURE_REGISTRY_USERNAME }}" \
+              --password-secret-ref acr-password
+
+            echo "=== Step 3: Update to actual backend image ==="
+            az containerapp update \
+              --name shopnex-backend \
+              --resource-group shopnex \
+              --image "shopnexacr2026.azurecr.io/shopnex-backend:${{ github.sha }}"
           else
             echo "Updating backend container app..."
             az containerapp update \
@@ -109,15 +124,12 @@ jobs:
           EXISTS=$(az containerapp show --name shopnex-frontend --resource-group shopnex --query "name" -o tsv 2>/dev/null || echo "")
 
           if [ -z "$EXISTS" ]; then
-            echo "Creating frontend container app..."
+            echo "=== Step 1: Create frontend app with placeholder image ==="
             az containerapp create \
               --name shopnex-frontend \
               --resource-group shopnex \
               --environment shopnex-env \
-              --image "shopnexacr2026.azurecr.io/shopnex-frontend:${{ github.sha }}" \
-              --registry-server shopnexacr2026.azurecr.io \
-              --registry-username "${{ secrets.AZURE_REGISTRY_USERNAME }}" \
-              --registry-password "${{ secrets.AZURE_REGISTRY_PASSWORD }}" \
+              --image "mcr.microsoft.com/k8se/quickstart:latest" \
               --target-port 80 \
               --ingress external \
               --min-replicas 1 \
@@ -126,6 +138,25 @@ jobs:
               --memory 0.5Gi \
               --env-vars \
                 BACKEND_URL="${BACKEND_URL}"
+
+            echo "=== Step 2: Add ACR registry credentials ==="
+            az containerapp secret set \
+              --name shopnex-frontend \
+              --resource-group shopnex \
+              --secrets "acr-password=${{ secrets.AZURE_REGISTRY_PASSWORD }}"
+
+            az containerapp registry set \
+              --name shopnex-frontend \
+              --resource-group shopnex \
+              --server shopnexacr2026.azurecr.io \
+              --username "${{ secrets.AZURE_REGISTRY_USERNAME }}" \
+              --password-secret-ref acr-password
+
+            echo "=== Step 3: Update to actual frontend image ==="
+            az containerapp update \
+              --name shopnex-frontend \
+              --resource-group shopnex \
+              --image "shopnexacr2026.azurecr.io/shopnex-frontend:${{ github.sha }}"
           else
             echo "Updating frontend container app..."
             az containerapp update \
